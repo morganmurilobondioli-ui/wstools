@@ -31,6 +31,43 @@ router.get("/", async(req, res) => {
   }
 });
 
+//Buscador
+//http://IP:3000/api/herramientas/1 
+router.get("/:id", async(req, res) => {
+  try{
+    const query = 'SELECT * FROM herramientas WHERE idherramienta = ?';
+
+    //El método query devuelve una MATRIZ
+    //db.query = [[registros...],[info_query...]]
+    const [rows] = await db.query(query, [req.params.id]);
+
+    //Es necesario validar si existen datos
+    if(rows.length === 0){
+      return res.status(404).json({
+        success: false,
+        message: 'No encontrado'
+      })
+    }
+
+    //Devolvemos los datos obtenidos como JSON
+    res.json({
+      success: true,
+      data: rows[0]
+    })
+  }
+  catch(err){
+    //¿Por qué 500? Error generado del lado servidor
+    res.status(500).json({
+      success: false,
+      message: 'Error en la comunicación al servidor',
+      error: err.message
+    })
+  }
+});
+
+
+
+
 //Registrar
 router.post("/", async(req, res) => {
   try{
